@@ -50,3 +50,9 @@ Det tidigare byggläget har tagits bort från webbappen. Befintliga lokala sparf
 ## 3D-byggare
 
 En fristående arbetsyta för generella sammansättningar av GLB-modeller från 3D-biblioteket. Spara redigerbara projekt som JSON eller exportera en självständig GLB. JSON kräver att de refererade modellerna finns i det lokala biblioteket. Terrängen påverkas inte.
+
+## Placera modeller i terrängen
+
+Välj en modell i **Verktyg → 3D-bibliotek** och klicka **Placera i terrängen**. Dialogen stängs och nästa klick på terrängmodellen placerar GLB-modellen med bibehållna mått, material och texturer. Placerade modeller kan väljas direkt i översiktsvyn och sedan flyttas, roteras 15° åt gången, dupliceras eller tas bort.
+
+Placeringarna lagras i samma IndexedDB-databas som modellbiblioteket, men i ett separat objektlager och med referens till modellens beständiga ID. Vid nästa besök återskapas placeringarna automatiskt. Om en refererad modell har tagits bort ur biblioteket hoppas just den placeringen över och resten av webbappen fortsätter att fungera.
