@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#17251c">
   <title>Blåberget – virtuell områdesplanering</title>
-  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="styles.css?v=8">
   <script type="importmap">
     {
       "imports": {
@@ -34,6 +34,7 @@
           <button id="toggle-trees" type="button" aria-pressed="true">Träd</button>
           <button id="toggle-imagery" type="button" aria-pressed="false">Flygfoto</button>
           <button id="open-model-library" type="button">3D-bibliotek</button>
+          <button id="open-assembly" type="button">3D-byggare</button>
           <button id="toggle-help" class="icon-button" type="button" aria-label="Visa hjälp">?</button>
         </div>
       </details>
@@ -48,6 +49,20 @@
     <div class="ml-edit"><label for="ml-name">Visningsnamn</label><input id="ml-name" maxlength="120"><button id="ml-rename" type="button">Byt namn</button><button id="ml-download" type="button">Ladda ner GLB</button><button id="ml-delete" type="button">Ta bort</button></div>
     <p id="ml-status" role="status" aria-live="polite"></p>
     <p class="ml-note">Behåll originalfilerna som säkerhetskopior. Webbläsarens lagrade data kan rensas.</p>
+  </dialog>
+  <dialog id="assembly" aria-labelledby="as-title">
+    <div class="ml-heading"><h2 id="as-title">3D-byggare</h2><button id="as-close" type="button" aria-label="Stäng">×</button></div>
+    <p>Fristående arbetsyta för generella 3D-sammansättningar.</p>
+    <div class="as-layout">
+      <div class="as-controls"><label for="as-model">Modellbibliotek</label><select id="as-model"></select><button id="as-add" type="button">Lägg till modell</button>
+      <label for="as-parts">Delmodeller</label><select id="as-parts" size="5"></select><button id="as-remove" type="button">Ta bort vald del</button>
+      <fieldset id="as-transform"><legend>Vald del (meter / grader)</legend><div class="as-fields">
+      <label>X<input id="as-x" type="number" step="0.01"></label><label>Y<input id="as-y" type="number" step="0.01"></label><label>Z<input id="as-z" type="number" step="0.01"></label>
+      <label>Rot X<input id="as-rx" type="number" step="5"></label><label>Rot Y<input id="as-ry" type="number" step="5"></label><label>Rot Z<input id="as-rz" type="number" step="5"></label></div></fieldset></div>
+      <div><div id="as-preview"></div><button id="as-fit" type="button">Anpassa vy</button></div>
+    </div>
+    <div class="ml-edit"><label for="as-name">Namn</label><input id="as-name" value="sammansatt-modell" maxlength="120"><button id="as-new" type="button">Nytt projekt</button><button id="as-save" type="button">Spara JSON</button><label class="as-import">Öppna JSON<input id="as-file" type="file" accept=".json,application/json"></label><button id="as-export" type="button">Exportera GLB</button></div>
+    <p id="as-status" role="status" aria-live="polite"></p><p class="ml-note">JSON refererar till modeller i det lokala biblioteket. GLB innehåller själva geometrin och texturerna.</p>
   </dialog>
   <aside id="help" class="help" hidden>
     <button id="close-help" class="close" type="button" aria-label="Stäng hjälp">×</button>
@@ -99,6 +114,7 @@
 
   <noscript>JavaScript måste vara aktiverat för att visa 3D-modellen.</noscript>
   <script type="module" src="app.js?v=9"></script>
-  <script type="module" src="model-library.js?v=1"></script>
+  <script type="module" src="model-library.js?v=2"></script>
+  <script type="module" src="assembly-editor.js?v=1"></script>
 </body>
 </html>

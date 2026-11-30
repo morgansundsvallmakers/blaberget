@@ -46,3 +46,7 @@ Startpunkten sparas lokalt i webbläsaren. Det går att avbryta utplaceringen me
 Öppna **Verktyg → 3D-bibliotek** för att importera, förhandsvisa, namnge och ladda ner GLB-modeller. Modellerna lagras lokalt i IndexedDB. Behåll originalfilerna som säkerhetskopior.
 
 Det tidigare byggläget har tagits bort från webbappen. Befintliga lokala sparfiler raderas inte automatiskt.
+
+## 3D-byggare
+
+En fristående arbetsyta för generella sammansättningar av GLB-modeller från 3D-biblioteket. Spara redigerbara projekt som JSON eller exportera en självständig GLB. JSON kräver att de refererade modellerna finns i det lokala biblioteket. Terrängen påverkas inte.

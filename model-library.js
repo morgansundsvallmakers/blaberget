@@ -33,7 +33,7 @@ export const modelLibrary={
   save:record=>store('readwrite',s=>s.put(record)),
   remove:id=>store('readwrite',s=>s.delete(id))
 };
-function disposeScene(root){
+export function disposeScene(root){
   const geometries=new Set(), materials=new Set(), textures=new Set();
   root.traverse(o=>{
     if(o.geometry)geometries.add(o.geometry);
@@ -51,7 +51,7 @@ function validate(buffer){
   const j=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,20,v.getUint32(12,true))));
   if([...(j.buffers||[]),...(j.images||[])].some(x=>x.uri&&!x.uri.startsWith('data:')))throw new Error('Modellen måste vara fristående, utan externa filer.');
 }
-async function parse(buffer){validate(buffer);return loader.parseAsync(buffer,'');}
+export async function parse(buffer){validate(buffer);return loader.parseAsync(buffer,'');}
 function clearPreview(){generation++;previewCleanup?.();previewCleanup=null;$('ml-preview').replaceChildren();}
 function selected(){return entries.find(e=>e.id===list.value);}
 function controls(){
