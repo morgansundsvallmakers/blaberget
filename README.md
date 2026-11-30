@@ -56,3 +56,5 @@ En fristående arbetsyta för generella sammansättningar av GLB-modeller från 
 Välj en modell i **Verktyg → 3D-bibliotek** och klicka **Placera i terrängen**. Dialogen stängs och nästa klick på terrängmodellen placerar GLB-modellen med bibehållna mått, material och texturer. Placerade modeller kan väljas direkt i översiktsvyn och sedan flyttas, roteras 15° åt gången, dupliceras eller tas bort.
 
 Placeringarna lagras i samma IndexedDB-databas som modellbiblioteket, men i ett separat objektlager och med referens till modellens beständiga ID. Vid nästa besök återskapas placeringarna automatiskt. Om en refererad modell har tagits bort ur biblioteket hoppas just den placeringen över och resten av webbappen fortsätter att fungera.
+
+Platta GLB-modeller som ligger i XZ-planet ställs automatiskt upp 90° vid placering. Redan upprätta modeller behåller sin orientering. Denna grundorientering påverkar inte knapparna som vrider objektet runt terrängens vertikala Y-axel. Även tidigare sparade placeringar får rätt orientering när sidan laddas om.
