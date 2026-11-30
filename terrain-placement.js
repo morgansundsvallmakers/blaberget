@@ -77,7 +77,18 @@ async function instantiate(record) {
   const root = new THREE.Group();
   root.name = record.name || model.name;
   root.userData.terrainPlacementId = record.id;
-  root.add(gltf.scene);
+  // Imported flat models can have their broad face in the XZ plane.
+  // Raise only those by 90 degrees; already upright buildings/trees stay unchanged.
+  // Keep the correction on a child so the root's Y rotation remains the user's yaw.
+  const sourceBox = new THREE.Box3().setFromObject(gltf.scene);
+  const size = sourceBox.getSize(new THREE.Vector3());
+  const flatOnGround = !sourceBox.isEmpty() &&
+    size.x > 0 && size.z > 0 &&
+    size.y < Math.min(size.x, size.z) * 0.3;
+  const orientation = new THREE.Group();
+  if (flatOnGround) orientation.rotation.x = -Math.PI / 2;
+  orientation.add(gltf.scene);
+  root.add(orientation);
   root.rotation.y = record.rotation || 0;
   root.traverse((object) => {
     if (object.isMesh) {
