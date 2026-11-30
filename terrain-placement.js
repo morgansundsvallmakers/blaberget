@@ -179,7 +179,8 @@ export async function setupTerrainPlacement({ scene, camera, canvas, terrain, he
   });
 
   canvas.addEventListener('pointerdown', (event) => {
-    if (getMode() !== 'overview' || (!placement && !enabled)) return;
+    if (getMode() !== 'overview') return;
+    if (document.querySelector('#place-person')?.getAttribute('aria-pressed') === 'true') return;
     pointerStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
   });
 
