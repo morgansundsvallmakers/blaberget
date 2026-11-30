@@ -3,6 +3,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { createImageryTexture } from "./esri-imagery.js";
 import { ESRI_PUBLIC_API_KEY } from "./config.js";
+import { setupTerrainPlacement } from "./terrain-placement.js?v=1";
 
 const canvas = document.querySelector("#scene");
 const loading = document.querySelector("#loading");
@@ -557,6 +558,7 @@ async function init() {
     forest = createForest(tree.scene);
     createPersonMarker();
     setOverview();
+    await setupTerrainPlacement({ scene, camera, canvas, terrain, heightAt, setOverview, getMode:()=>mode });
     loading.classList.add("done");
     animate();
     // A configured public key starts imagery automatically for visitors.
