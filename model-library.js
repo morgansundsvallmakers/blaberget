@@ -9,29 +9,36 @@ let dbPromise, previewCleanup, generation=0, entries=[], busy=false;
 const say=message=>{status.textContent=message;};
 function database(){
   if(!dbPromise) dbPromise=new Promise((resolve,reject)=>{
-    const request=indexedDB.open('blaberget-general-models',1);
-    request.onupgradeneeded=()=>request.result.createObjectStore('models',{keyPath:'id'});
+    const request=indexedDB.open('blaberget-general-models',2);
+    request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains('models'))db.createObjectStore('models',{keyPath:'id'});if(!db.objectStoreNames.contains('placements'))db.createObjectStore('placements',{keyPath:'id'});};
     request.onsuccess=()=>resolve(request.result);
     request.onerror=()=>reject(request.error);
     request.onblocked=()=>reject(new Error('Stäng andra flikar och försök igen.'));
   }).catch(err=>{dbPromise=null;throw err;});
   return dbPromise;
 }
-async function store(mode, action){
+async function store(storeName, mode, action){
   const db=await database();
   return new Promise((resolve,reject)=>{
-    const tx=db.transaction('models',mode);
-    const req=action(tx.objectStore('models'));
+    const tx=db.transaction(storeName,mode);
+    const req=action(tx.objectStore(storeName));
     tx.oncomplete=()=>resolve(req.result);
     tx.onerror=()=>reject(tx.error||req.error);
     tx.onabort=()=>reject(tx.error||new Error('Lagringen avbröts.'));
   });
 }
 export const modelLibrary={
-  list:()=>store('readonly',s=>s.getAll()),
-  get:id=>store('readonly',s=>s.get(id)),
-  save:record=>store('readwrite',s=>s.put(record)),
-  remove:id=>store('readwrite',s=>s.delete(id))
+  list:()=>store('models','readonly',s=>s.getAll()),
+  get:id=>store('models','readonly',s=>s.get(id)),
+  save:record=>store('models','readwrite',s=>s.put(record)),
+  remove:id=>store('models','readwrite',s=>s.delete(id))
+};
+export const placementLibrary={
+  list:()=>store('placements','readonly',s=>s.getAll()),
+  get:id=>store('placements','readonly',s=>s.get(id)),
+  save:record=>store('placements','readwrite',s=>s.put(record)),
+  remove:id=>store('placements','readwrite',s=>s.delete(id)),
+  clear:()=>store('placements','readwrite',s=>s.clear())
 };
 export function disposeScene(root){
   const geometries=new Set(), materials=new Set(), textures=new Set();
@@ -55,7 +62,7 @@ export async function parse(buffer){validate(buffer);return loader.parseAsync(bu
 function clearPreview(){generation++;previewCleanup?.();previewCleanup=null;$('ml-preview').replaceChildren();}
 function selected(){return entries.find(e=>e.id===list.value);}
 function controls(){
-  const e=selected();for(const id of ['ml-name','ml-rename','ml-download','ml-delete'])$(id).disabled=busy||!e;
+  const e=selected();for(const id of ['ml-name','ml-rename','ml-download','ml-delete','ml-place'])$(id).disabled=busy||!e;
   $('ml-files').disabled=busy;
 }
 async function show(){
@@ -108,3 +115,10 @@ const drop=$('ml-drop');drop.addEventListener('dragover',e=>{e.preventDefault();
 $('ml-rename').addEventListener('click',()=>run(async()=>{const e=selected(),name=$('ml-name').value.trim();if(!e||!name)throw new Error('Ange ett namn.');await modelLibrary.save({...e,name});await refresh(e.id);say('Namnet har sparats.');}));
 $('ml-delete').addEventListener('click',()=>{const e=selected();if(e&&confirm('Ta bort '+e.name+' från det lokala biblioteket?'))run(async()=>{await modelLibrary.remove(e.id);await refresh();say('Modellen har tagits bort.');});});
 $('ml-download').addEventListener('click',()=>{const e=selected();if(!e)return;const url=URL.createObjectURL(e.blob),a=document.createElement('a');a.href=url;a.download=e.name.replace(/[\\/:*?"<>|]/g,'_')+'.glb';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+
+$('ml-place').addEventListener('click',()=>{
+  const e=selected();
+  if(!e)return;
+  dialog.close();
+  window.dispatchEvent(new CustomEvent('blaberget-place-model',{detail:{modelId:e.id,name:e.name}}));
+});
