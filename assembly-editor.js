@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
-import { modelLibrary, parse, disposeScene } from './model-library.js?v=3';
+import { modelLibrary, parse, disposeScene } from './model-library.js?v=4';
 const $=id=>document.getElementById(id);
 const dialog=$('assembly'), root=new THREE.Group(), parts=[];
 const fields=['x','y','z','rx','ry','rz'];
