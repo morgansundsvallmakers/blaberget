@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { modelLibrary, placementLibrary, parse, disposeScene } from './model-library.js?v=3';
+import { modelLibrary, placementLibrary, parse, disposeScene } from './model-library.js?v=4';
+import { applyModelUp } from './model-orientation.js';
 
 const $ = (id) => document.getElementById(id);
 const panel = $('terrain-placement-panel');
@@ -77,17 +78,10 @@ async function instantiate(record) {
   const root = new THREE.Group();
   root.name = record.name || model.name;
   root.userData.terrainPlacementId = record.id;
-  // Imported flat models can have their broad face in the XZ plane.
-  // Raise only those by 90 degrees; already upright buildings/trees stay unchanged.
-  // Keep the correction on a child so the root's Y rotation remains the user's yaw.
-  const sourceBox = new THREE.Box3().setFromObject(gltf.scene);
-  const size = sourceBox.getSize(new THREE.Vector3());
-  const flatOnGround = !sourceBox.isEmpty() &&
-    size.x > 0 && size.z > 0 &&
-    size.y < Math.min(size.x, size.z) * 0.3;
+  // The chosen local model axis points to terrain +Y; yaw remains on the root.
   const orientation = new THREE.Group();
-  if (flatOnGround) orientation.rotation.x = -Math.PI / 2;
   orientation.add(gltf.scene);
+  applyModelUp(orientation, gltf.scene, model.upAxis);
   root.add(orientation);
   root.rotation.y = record.rotation || 0;
   root.traverse((object) => {
@@ -101,6 +95,8 @@ async function instantiate(record) {
     modelId: record.modelId,
     name: record.name || model.name,
     root,
+    orientation,
+    modelScene:gltf.scene,
     created: record.created || Date.now()
   };
 }
@@ -175,6 +171,14 @@ export async function setupTerrainPlacement({ scene, camera, canvas, terrain, he
     updateUI();
     say(loaded + ' objekt laddade. ' + missing + ' kunde inte laddas eftersom modellen saknas.');
   }
+
+  window.addEventListener('blaberget-model-orientation-changed', async (event) => {
+    const {modelId,upAxis}=event.detail||{};
+    for(const item of placed.filter(p=>p.modelId===modelId)){
+      applyModelUp(item.orientation,item.modelScene,upAxis);
+      await placeAt(item,item.root.position.x,item.root.position.z,heightAt);
+    }
+  });
 
   window.addEventListener('blaberget-place-model', (event) => {
     const detail = event.detail || {};
