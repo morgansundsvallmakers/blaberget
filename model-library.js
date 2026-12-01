@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { applyModelUp, upDirection } from './model-orientation.js';
 
 const $ = id => document.getElementById(id);
 const dialog=$('model-library'), list=$('ml-list'), status=$('ml-status');
@@ -62,21 +63,26 @@ export async function parse(buffer){validate(buffer);return loader.parseAsync(bu
 function clearPreview(){generation++;previewCleanup?.();previewCleanup=null;$('ml-preview').replaceChildren();}
 function selected(){return entries.find(e=>e.id===list.value);}
 function controls(){
-  const e=selected();for(const id of ['ml-name','ml-rename','ml-download','ml-delete','ml-place'])$(id).disabled=busy||!e;
+  const e=selected();for(const id of ['ml-name','ml-rename','ml-download','ml-delete','ml-place','ml-up'])$(id).disabled=busy||!e;
   $('ml-files').disabled=busy;
 }
 async function show(){
-  clearPreview();const token=generation,e=selected();$('ml-name').value=e?.name||'';controls();
+  clearPreview();const token=generation,e=selected();$('ml-name').value=e?.name||'';$('ml-up').value=upDirection(e?.upAxis);controls();
   if(!e||!dialog.open)return;
   let root, renderer, orbit, observer, frame;
   try{
     const gltf=await parse(await e.blob.arrayBuffer());root=gltf.scene;
     if(token!==generation||!dialog.open){disposeScene(root);return;}
     const host=$('ml-preview'), scene=new THREE.Scene();scene.background=new THREE.Color('#101e18');
-    const box=new THREE.Box3().setFromObject(root), size=box.getSize(new THREE.Vector3()), center=box.getCenter(new THREE.Vector3());
+    const orientation=new THREE.Group();orientation.add(root);
+    applyModelUp(orientation,root,e.upAxis);
+    const box=new THREE.Box3().setFromObject(orientation), size=box.getSize(new THREE.Vector3()), center=box.getCenter(new THREE.Vector3());
     if(box.isEmpty()||!Number.isFinite(size.length()))throw new Error('Modellen saknar synlig geometri.');
     const extent=Math.max(size.x,size.y,size.z,0.00001);
-    const group=new THREE.Group();group.add(root);root.position.sub(center);group.scale.setScalar(1/extent);scene.add(group);
+    const group=new THREE.Group();group.add(orientation);orientation.position.sub(center);group.scale.setScalar(1/extent);scene.add(group);
+    const upArrow=new THREE.ArrowHelper(new THREE.Vector3(0,1,0),new THREE.Vector3(-0.75,-0.5,0),0.9,0x7ff5aa,0.17,0.11);
+    scene.add(upArrow);
+    const arrowLabel=document.createElement('span');arrowLabel.className='ml-up-indicator';arrowLabel.textContent='↑ UPP i terrängen (Y)';host.appendChild(arrowLabel);
     const camera=new THREE.PerspectiveCamera(40,1,.001,100);camera.position.set(1.5,1,1.7);
     renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));host.appendChild(renderer.domElement);
     orbit=new OrbitControls(camera,renderer.domElement);orbit.enableDamping=true;
@@ -122,3 +128,12 @@ $('ml-place').addEventListener('click',()=>{
   dialog.close();
   window.dispatchEvent(new CustomEvent('blaberget-place-model',{detail:{modelId:e.id,name:e.name}}));
 });
+
+$('ml-up').addEventListener('change',()=>run(async()=>{
+  const e=selected();if(!e)return;
+  const upAxis=upDirection($('ml-up').value);
+  await modelLibrary.save({...e,upAxis});
+  await refresh(e.id);
+  window.dispatchEvent(new CustomEvent('blaberget-model-orientation-changed',{detail:{modelId:e.id,upAxis}}));
+  say('Uppåtriktningen är sparad och används för placeringar i terrängen.');
+}));
