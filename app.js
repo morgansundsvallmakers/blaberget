@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { createImageryTexture } from "./esri-imagery.js";
+import { exportImageryPng } from "./imagery-export.js";
 import { ESRI_PUBLIC_API_KEY } from "./config.js";
 import { setupTerrainPlacement } from "./terrain-placement.js?v=3";
 
@@ -16,6 +17,7 @@ const observerStatus = document.querySelector("#observer-status");
 const boundaryButton = document.querySelector("#toggle-boundary");
 const treesButton = document.querySelector("#toggle-trees");
 const imageryButton = document.querySelector("#toggle-imagery");
+const downloadImageryButton = document.querySelector("#download-imagery");
 const imageryDialog = document.querySelector("#imagery-dialog");
 const imageryStatus = document.querySelector("#imagery-status");
 const imageryKey = document.querySelector("#imagery-key");
@@ -432,6 +434,21 @@ imageryButton.addEventListener("click",()=>{
     imageryDialog.showModal();
   }else setImageryVisible(false);
 });
+downloadImageryButton.addEventListener("click",async()=>{
+  if(!imageryTexture)return;
+  downloadImageryButton.disabled=true;
+  const previous=downloadImageryButton.textContent;
+  downloadImageryButton.textContent="Skapar PNG…";
+  try{
+    await exportImageryPng({terrain,imageryTexture,imageryUV});
+  }catch(error){
+    console.error("Kunde inte exportera flygfoto",error);
+    alert("Kunde inte exportera flygfoto: "+(error.message||String(error)));
+  }finally{
+    downloadImageryButton.textContent=previous;
+    downloadImageryButton.disabled=!imageryTexture;
+  }
+});
 document.querySelector("#imagery-cancel").addEventListener("click",()=>imageryDialog.close());
 async function loadImagery(key) {
   if(!terrain||!key)return;
@@ -459,6 +476,7 @@ async function loadImagery(key) {
     }
     imageryTexture=result.texture;
     imageryUV=uvs;
+    downloadImageryButton.disabled=false;
     imageryKey.value=""; // Do not save a manually entered token.
     setImageryVisible(true);
     if(imageryDialog.open)imageryDialog.close();
